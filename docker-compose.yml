@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  web:
+    image: ghcr.io/${GITHUB_OWNER}/hygeasy-web:latest
+    container_name: hygeasy-web
+    restart: unless-stopped
+    networks: [hygeasy]
+
+  api:
+    image: ghcr.io/${GITHUB_OWNER}/hygeasy-api:latest
+    container_name: hygeasy-api
+    restart: unless-stopped
+    env_file:
+      - /opt/hygeasy/env/api.env
+    networks: [hygeasy]
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: hygeasy-proxy
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on: [web, api]
+    restart: unless-stopped
+    networks: [hygeasy]
+
+networks:
+  hygeasy: {}
+
